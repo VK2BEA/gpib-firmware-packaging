@@ -12,7 +12,7 @@ Release:        1%{?dist}
 Summary:        Firmware for GPIB (IEEE-488) adapters
 BuildArch:      noarch
 
-License:        Unknown
+License:        GPL-2.0-or-later
 URL:            http://linux-gpib.sourceforge.io/
 
 Source0:        https://linux-gpib.sourceforge.io/firmware/gpib_firmware-%{fwdate}.tar.gz
@@ -68,7 +68,10 @@ install -p -m 0644 %{SOURCE4} %{buildroot}%{_udevrulesdir}
 # empty
 
 %post
-udevadm control --reload > /dev/null 2>&1 || :
+if [ -S /run/udev/control ]; then
+    udevadm control --reload
+    udevadm trigger
+fi
 %systemd_post %{agilent_loader_a}.service
 %systemd_post %{agilent_loader_b}.service
 %systemd_post %{ni_loader}.service
@@ -78,18 +81,23 @@ udevadm control --reload > /dev/null 2>&1 || :
 %systemd_preun %{agilent_loader_a}.service
 %systemd_preun %{agilent_loader_b}.service
 %systemd_preun %{ni_loader}.service
-udevadm control --reload > /dev/null 2>&1 || :
+if [ -S /run/udev/control ]; then
+    udevadm control --reload
+    udevadm trigger
+fi
 
 
 %postun
 %systemd_postun %{agilent_loader_a}.service
 %systemd_postun %{agilent_loader_b}.service
 %systemd_postun %{ni_loader}.service
-udevadm control --reload > /dev/null 2>&1 || :
+if [ -S /run/udev/control ]; then
+    udevadm control --reload
+    udevadm trigger
+fi
 
 
 %files
-%defattr(644,root,root,755)
 
 %doc README*
 
@@ -108,5 +116,7 @@ udevadm control --reload > /dev/null 2>&1 || :
 %{_udevrulesdir}/*.rules
 
 %changelog
-* Fri Jan 16 2026 Michael Katzmann <vk2bea-at-gmail.com> - 20080810-5
+* Mon Jan 19 2026 Michael Katzmann <vk2bea-at-gmail.com> - 20080810-2
+- Fixes to spec file
+* Fri Jan 16 2026 Michael Katzmann <vk2bea-at-gmail.com> - 20080810-1
 - Repackage
